@@ -94,7 +94,7 @@ export default function Modal({
           </button>
         </div>
 
-        <div className="px-6 py-5 max-h-[75vh] overflow-y-auto">{children}</div>
+        <div className="px-6 py-5 max-h-[75vh] overflow-y-auto overscroll-contain">{children}</div>
 
         {footer ? (
           <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">

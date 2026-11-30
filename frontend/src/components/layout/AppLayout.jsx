@@ -41,7 +41,7 @@ function SidebarContent({ onNavigate }) {
   return (
     <div className="flex flex-col h-full bg-white">
       {/* Identidade LabTrack */}
-      <div className="flex items-center gap-3 px-5 h-16 border-b border-slate-200 shrink-0">
+      <div className="flex items-center gap-3 pl-5 pr-11 lg:pr-5 h-16 border-b border-slate-200 shrink-0">
         <div className="w-9 h-9 rounded-lg bg-brand text-white flex items-center justify-center shadow-sm shrink-0">
           <Cpu className="w-5 h-5" aria-hidden="true" />
         </div>
@@ -164,7 +164,7 @@ export default function AppLayout() {
               type="button"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Fechar menu de navegação"
-              className="absolute top-3.5 right-3 p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-slate-100"
+              className="absolute top-3.5 right-3 z-20 p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-slate-100"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
