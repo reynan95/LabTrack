@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Superficies e fundos (referencia Refero: Bullseye + Attio) */
+  --lt-bg-canvas: #f9fafb;
+  --lt-bg-surface: #ffffff;
+  --lt-bg-subtle: #f3f4f6;
+  --lt-border-subtle: #e5e7eb;
+  --lt-border-row: #f1f5f9;
+  --lt-border-strong: #d0d5dd;
+
+  /* Tipografia */
+  --lt-text-primary: #101828;
+  --lt-text-secondary: #475467;
+  --lt-text-muted: #667085;
+
+  /* Acento operacional */
+  --lt-accent: #155dfc;
+  --lt-accent-hover: #1249cc;
+  --lt-accent-soft: #eff6ff;
+
+  /* Semantica de status */
+  --lt-status-ok-bg: #ecfdf5;
+  --lt-status-ok-text: #065f46;
+  --lt-status-ok-border: #a7f3d0;
+
+  --lt-status-active-bg: #eff6ff;
+  --lt-status-active-text: #1e40af;
+  --lt-status-active-border: #bfdbfe;
+
+  --lt-status-warn-bg: #fffbeb;
+  --lt-status-warn-text: #92400e;
+  --lt-status-warn-border: #fde68a;
+
+  --lt-status-danger-bg: #fff1f2;
+  --lt-status-danger-text: #9f1239;
+  --lt-status-danger-border: #fecdd3;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--lt-bg-canvas);
+    color: var(--lt-text-primary);
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--lt-accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
