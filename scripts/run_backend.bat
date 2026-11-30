@@ -19,5 +19,11 @@ echo [LabTrack] Subindo API FastAPI em http://127.0.0.1:8000 ...
 ".venv\Scripts\python.exe" -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 set "EXIT_CODE=%ERRORLEVEL%"
 
+if "%EXIT_CODE%"=="0" (
+    echo [LabTrack] Servidor FastAPI encerrado com sucesso.
+) else (
+    echo [LabTrack] Servidor FastAPI finalizado com codigo %EXIT_CODE%.
+)
+
 popd
 endlocal & exit /b %EXIT_CODE%

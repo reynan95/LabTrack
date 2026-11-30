@@ -19,5 +19,11 @@ echo [LabTrack] Executando testes automatizados (pytest -v) ...
 ".venv\Scripts\python.exe" -m pytest -v %*
 set "EXIT_CODE=%ERRORLEVEL%"
 
+if "%EXIT_CODE%"=="0" (
+    echo [LabTrack] Suite de testes concluida com sucesso!
+) else (
+    echo [ERRO] Suite de testes finalizada com falhas ^(codigo %EXIT_CODE%^).
+)
+
 popd
 endlocal & exit /b %EXIT_CODE%
