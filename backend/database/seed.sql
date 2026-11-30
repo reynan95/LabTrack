@@ -81,7 +81,7 @@ INSERT INTO emprestimos (
     (
         (SELECT id FROM equipamentos WHERE numero_patrimonio = 'LAB-ARD-002'),
         (SELECT id FROM solicitantes WHERE matricula = 'DOC-0042'),
-        date('now', 'localtime', '-8 days'),
-        date('now', 'localtime', '-4 days'),
+        date('now', 'localtime', '-10 days'),
+        date('now', 'localtime', '-3 days'),
         date('now', 'localtime', '-5 days')
     );

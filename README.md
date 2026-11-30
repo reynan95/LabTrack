@@ -61,7 +61,7 @@ LabTrack/
 │   ├── tailwind.config.js
 │   ├── vite.config.js
 │   └── src/
-│       ├── App.jsx                     # Roteamento principal (/emprestimos, /novo, /equipamentos, /solicitantes)
+│       ├── App.jsx                     # Roteamento principal (/emprestimos, /emprestimos/novo, /equipamentos, /solicitantes)
 │       ├── main.jsx
 │       ├── index.css                   # Tokens CSS e estilos base
 │       ├── services/
@@ -168,7 +168,7 @@ npm run dev
 | `POST` | `/solicitantes` | `{ nome, matricula, email, tipo }` | `201`, `409`, `422` | Cadastra aluno ou professor validando matrícula e e-mail únicos. |
 | `GET` | `/emprestimos` | `?situacao=ativo\|atrasado\|devolvido` | `200`, `400` | Lista empréstimos com `situacao` e `dias_atraso` calculados em tempo real. |
 | `POST` | `/emprestimos` | `{ equipamento_id, solicitante_id }` | `201`, `404`, `409`, `422` | Registra retirada validando disponibilidade, limite simultâneo e prazo. |
-| `PATCH` | `/emprestimos/{id}/devolucao` | — | `200`, `404`, `409` | Registra devolução idempotente e libera o equipamento atomicamente. |
+| `PATCH` | `/emprestimos/{id}/devolucao` | — | `200`, `404`, `409` | Registra devolução protegida contra devolução duplicada (retorna `409 Conflict` se o empréstimo já foi devolvido) e libera o equipamento atomicamente. |
 
 > O cliente HTTP do front-end (`frontend/src/services/api.js`) trata respostas `200`, `201` e `204 No Content`, além de extrair automaticamente o campo `detail` em erros `400`, `404`, `409` e `422`.
 

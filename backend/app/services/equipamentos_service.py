@@ -16,6 +16,13 @@ _SELECT_EQUIPAMENTO = (
 )
 
 
+def _begin_immediate(conn: sqlite3.Connection) -> None:
+    """Inicia uma transacao imediata no SQLite para operacoes atomicas."""
+    if conn.in_transaction:
+        conn.commit()
+    conn.execute("BEGIN IMMEDIATE")
+
+
 def _get_equipamento_or_404(conn: sqlite3.Connection, equipamento_id: int) -> sqlite3.Row:
     """Busca um equipamento pelo ID ou dispara NotFoundError (404)."""
     row = conn.execute(
@@ -84,9 +91,9 @@ def create_equipamento(
             "Para emprestar, cadastre como disponível e registre um empréstimo."
         )
 
-    _ensure_patrimonio_unico(conn, payload.numero_patrimonio)
-
+    _begin_immediate(conn)
     try:
+        _ensure_patrimonio_unico(conn, payload.numero_patrimonio)
         cursor = conn.execute(
             """
             INSERT INTO equipamentos (nome, categoria, numero_patrimonio, status)
@@ -100,13 +107,19 @@ def create_equipamento(
             ),
         )
         conn.commit()
+        equipamento_id = int(cursor.lastrowid)
     except sqlite3.IntegrityError as exc:
-        conn.rollback()
+        if conn.in_transaction:
+            conn.rollback()
         raise ConflictError(
             f"Já existe um equipamento cadastrado com o número de patrimônio '{payload.numero_patrimonio}'."
         ) from exc
+    except Exception:
+        if conn.in_transaction:
+            conn.rollback()
+        raise
 
-    created = _get_equipamento_or_404(conn, int(cursor.lastrowid))
+    created = _get_equipamento_or_404(conn, equipamento_id)
     return dict(created)
 
 
@@ -116,23 +129,26 @@ def update_equipamento(
     payload: EquipamentoUpdate,
 ) -> dict[str, Any]:
     """Atualiza dados cadastrais e status protegendo a integridade de itens emprestados."""
-    existing = _get_equipamento_or_404(conn, equipamento_id)
-    _ensure_patrimonio_unico(conn, payload.numero_patrimonio, exclude_id=equipamento_id)
-
-    current_status = existing["status"]
-    target_status = payload.status if payload.status is not None else current_status
-
-    if current_status == "emprestado" and target_status != "emprestado":
-        raise ConflictError(
-            "Equipamento emprestado só pode ter o status alterado ao registrar a devolução."
-        )
-
-    if current_status != "emprestado" and target_status == "emprestado":
-        raise BadRequestError(
-            "Para emprestar um equipamento, registre um novo empréstimo."
-        )
-
+    _begin_immediate(conn)
     try:
+        existing = _get_equipamento_or_404(conn, equipamento_id)
+        _ensure_patrimonio_unico(
+            conn, payload.numero_patrimonio, exclude_id=equipamento_id
+        )
+
+        current_status = existing["status"]
+        target_status = payload.status if payload.status is not None else current_status
+
+        if current_status == "emprestado" and target_status != "emprestado":
+            raise ConflictError(
+                "Equipamento emprestado só pode ter o status alterado ao registrar a devolução."
+            )
+
+        if current_status != "emprestado" and target_status == "emprestado":
+            raise BadRequestError(
+                "Para emprestar um equipamento, registre um novo empréstimo."
+            )
+
         conn.execute(
             """
             UPDATE equipamentos
@@ -149,10 +165,15 @@ def update_equipamento(
         )
         conn.commit()
     except sqlite3.IntegrityError as exc:
-        conn.rollback()
+        if conn.in_transaction:
+            conn.rollback()
         raise ConflictError(
             f"Já existe um equipamento cadastrado com o número de patrimônio '{payload.numero_patrimonio}'."
         ) from exc
+    except Exception:
+        if conn.in_transaction:
+            conn.rollback()
+        raise
 
     updated = _get_equipamento_or_404(conn, equipamento_id)
     return dict(updated)
@@ -160,29 +181,35 @@ def update_equipamento(
 
 def delete_equipamento(conn: sqlite3.Connection, equipamento_id: int) -> dict[str, str]:
     """Exclui equipamento somente se nao estiver emprestado nem possuir historico."""
-    existing = _get_equipamento_or_404(conn, equipamento_id)
-
-    if existing["status"] == "emprestado":
-        raise ConflictError("Não é possível excluir um equipamento que está emprestado.")
-
-    has_history = conn.execute(
-        "SELECT 1 FROM emprestimos WHERE equipamento_id = ? LIMIT 1",
-        (equipamento_id,),
-    ).fetchone()
-    if has_history is not None:
-        raise ConflictError(
-            "Não é possível excluir um equipamento que possui histórico de empréstimos. "
-            "Altere o status para manutenção se desejar inativá-lo."
-        )
-
+    _begin_immediate(conn)
     try:
+        existing = _get_equipamento_or_404(conn, equipamento_id)
+
+        if existing["status"] == "emprestado":
+            raise ConflictError("Não é possível excluir um equipamento que está emprestado.")
+
+        has_history = conn.execute(
+            "SELECT 1 FROM emprestimos WHERE equipamento_id = ? LIMIT 1",
+            (equipamento_id,),
+        ).fetchone()
+        if has_history is not None:
+            raise ConflictError(
+                "Não é possível excluir um equipamento que possui histórico de empréstimos. "
+                "Altere o status para manutenção se desejar inativá-lo."
+            )
+
         conn.execute("DELETE FROM equipamentos WHERE id = ?", (equipamento_id,))
         conn.commit()
     except sqlite3.IntegrityError as exc:
-        conn.rollback()
+        if conn.in_transaction:
+            conn.rollback()
         raise ConflictError(
             "Não é possível excluir um equipamento que possui histórico de empréstimos. "
             "Altere o status para manutenção se desejar inativá-lo."
         ) from exc
+    except Exception:
+        if conn.in_transaction:
+            conn.rollback()
+        raise
 
     return {"detail": "Equipamento excluído com sucesso."}
