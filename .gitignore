@@ -19,3 +19,4 @@ frontend/dist/
 # Variaveis de ambiente e sistema operacional
 .env
 .DS_Store
+frontend/.vite/
