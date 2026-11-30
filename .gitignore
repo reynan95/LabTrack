@@ -1,0 +1,21 @@
+# Ambiente virtual e caches Python
+backend/.venv/
+__pycache__/
+backend/__pycache__/
+*.pyc
+.pytest_cache/
+backend/.pytest_cache/
+
+# Banco de dados SQLite local (gerado em runtime / seed)
+backend/data/*.db
+backend/data/*.db-journal
+backend/data/*.db-wal
+backend/data/*.db-shm
+
+# Front-end Node / Vite
+frontend/node_modules/
+frontend/dist/
+
+# Variaveis de ambiente e sistema operacional
+.env
+.DS_Store
