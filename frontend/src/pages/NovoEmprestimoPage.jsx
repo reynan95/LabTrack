@@ -52,6 +52,15 @@ export default function NovoEmprestimoPage() {
         listarSolicitantes(),
       ]);
       setEquipamentosDisponiveis(eqDisponiveis);
+      setEquipamentoId((currentId) => {
+        if (!currentId) {
+          return currentId;
+        }
+        const stillAvailable = eqDisponiveis.some(
+          (eq) => String(eq.id) === String(currentId)
+        );
+        return stillAvailable ? currentId : '';
+      });
       setSolicitantes(listaSolicitantes);
     } catch (err) {
       if (!silent) {

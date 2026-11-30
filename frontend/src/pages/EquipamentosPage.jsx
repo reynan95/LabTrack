@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Laptop,
@@ -66,11 +66,13 @@ export default function EquipamentosPage() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState('');
+  const savingRef = useRef(false);
 
   // Modal de confirmacao de exclusao
   const [deletingItem, setDeletingItem] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const deletingRef = useRef(false);
 
   const carregarDados = useCallback(async (filtroAtual) => {
     setLoading(true);
@@ -150,6 +152,10 @@ export default function EquipamentosPage() {
 
   const handleFormSubmit = async (event) => {
     event.preventDefault();
+    if (savingRef.current) {
+      return;
+    }
+    savingRef.current = true;
     setSaving(true);
     setModalError('');
 
@@ -179,6 +185,7 @@ export default function EquipamentosPage() {
     } catch (err) {
       setModalError(err.message || 'Não foi possível salvar o equipamento.');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -197,9 +204,10 @@ export default function EquipamentosPage() {
   };
 
   const confirmarExclusao = async () => {
-    if (!deletingItem) {
+    if (!deletingItem || deletingRef.current) {
       return;
     }
+    deletingRef.current = true;
     setDeleting(true);
     setDeleteError('');
     try {
@@ -214,6 +222,7 @@ export default function EquipamentosPage() {
     } catch (err) {
       setDeleteError(err.message || 'Não foi possível excluir o equipamento.');
     } finally {
+      deletingRef.current = false;
       setDeleting(false);
     }
   };
@@ -375,7 +384,7 @@ export default function EquipamentosPage() {
                   className={[
                     'font-mono tabular-nums text-[11px] px-1.5 py-0.5 rounded-full',
                     active
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-white text-brand font-semibold'
                       : 'bg-white text-ink-muted border border-slate-200',
                   ].join(' ')}
                 >
@@ -489,7 +498,7 @@ export default function EquipamentosPage() {
           </>
         }
       >
-        <form id="equipamento-form" onSubmit={handleFormSubmit} className="space-y-4">
+        <form id="equipamento-form" onSubmit={handleFormSubmit} noValidate className="space-y-4">
           {modalError ? (
             <Alert variant="error" title="Não foi possível salvar">
               {modalError}

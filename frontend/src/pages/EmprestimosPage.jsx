@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -40,7 +40,8 @@ export default function EmprestimosPage() {
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState('');
   const [feedback, setFeedback] = useState(null);
-  const [returningId, setReturningId] = useState(null);
+  const [returningIds, setReturningIds] = useState(() => new Set());
+  const returningIdsRef = useRef(new Set());
 
   // Captura mensagem de sucesso enviada pelo redirecionamento de NovoEmprestimoPage
   useEffect(() => {
@@ -104,7 +105,11 @@ export default function EmprestimosPage() {
   }, [emprestimos, busca]);
 
   const handleRegistrarDevolucao = async (emprestimo) => {
-    setReturningId(emprestimo.id);
+    if (returningIdsRef.current.has(emprestimo.id)) {
+      return;
+    }
+    returningIdsRef.current.add(emprestimo.id);
+    setReturningIds(new Set(returningIdsRef.current));
     setPageError('');
     try {
       const atualizado = await registrarDevolucao(emprestimo.id);
@@ -119,7 +124,8 @@ export default function EmprestimosPage() {
         message: err.message || 'Não foi possível registrar a devolução.',
       });
     } finally {
-      setReturningId(null);
+      returningIdsRef.current.delete(emprestimo.id);
+      setReturningIds(new Set(returningIdsRef.current));
     }
   };
 
@@ -218,7 +224,7 @@ export default function EmprestimosPage() {
           );
         }
 
-        const isReturningThis = returningId === row.id;
+        const isReturningThis = returningIds.has(row.id);
         return (
           <Button
             variant="secondary"
@@ -365,7 +371,9 @@ export default function EmprestimosPage() {
                   className={[
                     'font-mono tabular-nums text-[11px] px-1.5 py-0.5 rounded-full',
                     active
-                      ? 'bg-white/20 text-white'
+                      ? filter.key === 'atrasado'
+                        ? 'bg-white text-rose-700 font-semibold'
+                        : 'bg-white text-brand font-semibold'
                       : isAtrasadoHighlight
                         ? 'bg-white text-rose-700 border border-rose-200'
                         : 'bg-white text-ink-muted border border-slate-200',
@@ -413,7 +421,7 @@ export default function EmprestimosPage() {
         loading={loading}
         getRowClassName={(row) =>
           row.situacao === 'atrasado'
-            ? 'bg-rose-50/70 hover:bg-rose-50 border-l-4 border-l-rose-500 shadow-[inset_4px_0_0_#f43f5e]'
+            ? 'bg-rose-50/70 hover:bg-rose-50 shadow-[inset_4px_0_0_#f43f5e]'
             : ''
         }
         emptyTitle={

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Search, UserPlus, X } from 'lucide-react';
 import {
   Alert,
@@ -39,6 +39,7 @@ export default function SolicitantesPage() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState('');
+  const savingRef = useRef(false);
 
   const carregarDados = useCallback(async (filtroAtual) => {
     setLoading(true);
@@ -100,6 +101,10 @@ export default function SolicitantesPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (savingRef.current) {
+      return;
+    }
+    savingRef.current = true;
     setSaving(true);
     setModalError('');
 
@@ -119,6 +124,7 @@ export default function SolicitantesPage() {
     } catch (err) {
       setModalError(err.message || 'Não foi possível cadastrar o solicitante.');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
@@ -242,7 +248,7 @@ export default function SolicitantesPage() {
                   className={[
                     'font-mono tabular-nums text-[11px] px-1.5 py-0.5 rounded-full',
                     active
-                      ? 'bg-white/20 text-white'
+                      ? 'bg-white text-brand font-semibold'
                       : 'bg-white text-ink-muted border border-slate-200',
                   ].join(' ')}
                 >
@@ -348,7 +354,7 @@ export default function SolicitantesPage() {
           </>
         }
       >
-        <form id="solicitante-form" onSubmit={handleSubmit} className="space-y-4">
+        <form id="solicitante-form" onSubmit={handleSubmit} noValidate className="space-y-4">
           {modalError ? (
             <Alert variant="error" title="Não foi possível cadastrar">
               {modalError}
