@@ -4,6 +4,11 @@ Sistema full stack para gerenciamento de inventário, solicitantes e empréstimo
 
 ---
 
+## Demonstração em Vídeo
+
+https://github.com/user-attachments/assets/bab463ad-aa71-4c4c-b2a3-e81ea32dcd86
+
+
 ## 1. Visão Geral
 
 O **LabTrack** resolve o controle diário de retirada e devolução de notebooks, projetores, tablets, kits Arduino e instrumentos de laboratório, evitando conflitos de disponibilidade, acúmulo fora do limite por perfil e perda de rastreabilidade de atrasos.
